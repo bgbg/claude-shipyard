@@ -12,7 +12,7 @@ Take a design document (from `/brainstorm`, a markdown file, or free-form descri
 ### Phase 1: Ingest Design
 
 1. **Determine input**: `--file <path>` for markdown file, `<text>` for free-form, or auto-detect from brainstorm session. Accept any markdown file.
-2. **Analyze design, spec, and codebase** — Read the design document and its Spec section (acceptance criteria, invariants, non-goals), CLAUDE.md, and relevant code. Verify any referenced existing code is accurate. The spec's acceptance criteria are the master list that issue criteria must fully cover.
+2. **Analyze design, spec, and codebase** — Read the design document and its Spec section (acceptance criteria, invariants, non-goals), CLAUDE.md, and relevant code. Verify any referenced existing code is accurate. The spec's acceptance criteria are the master list that issue criteria must fully cover. If the spec lists **Open questions blocking speccing**, the spec is not done: stop and resolve them with the user before decomposing.
 
 ### Phase 2: Break Down into Issues
 
@@ -20,6 +20,7 @@ Take a design document (from `/brainstorm`, a markdown file, or free-form descri
    - Clear title, description with context/scope
    - **Acceptance criteria** carried down from the design's Spec: each issue gets the slice of the spec's acceptance criteria it owns, copied as a checklist where every item names its verification method (test/command/`/run`/manual check). Every spec criterion must land in exactly one issue — if a criterion maps to no issue the decomposition is incomplete; if an issue has no criteria it is underspecified. If the input is a free-form description with no spec, write the criteria here before creating the issue.
    - **Invariants** from the spec the issue must preserve (note any that are hook candidates).
+   - **Assumptions** from the spec that bear on the issue, so `/make-plan` does not re-ask or contradict them.
    - Dependencies on other issues (`Blocked by #N` / `Depends on #N`)
    - `blocked:user-action` label if requiring user action (API keys, manual setup, etc.)
 

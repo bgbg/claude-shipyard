@@ -57,8 +57,10 @@ Optional (add only if they reduce ambiguity): Scope/Non-Goals, Requirements/Cons
 ## Arguments (from $ARGUMENTS)
 - `<output-file>`: Output path (general mode)
 - `--from-issue <number|url>` or `<number>`: GitHub issue
-- `--branch <name>`, `--no-tree`, `--base <branch>`: see Branch Strategy Detection
-- `--short`: see Short Mode
+- `--branch <name>`: Branch name. Default: auto-generated (see Branch Strategy Detection)
+- `--no-tree`: Record `Worktree: no`. Default: `Worktree: yes`
+- `--base <branch>`: Base branch to fork from. Default: the repo default branch
+- `--short`: Short plan for trivial issues (see Short Mode). Default: full plan
 - `--regenerate`: Write a new plan even if a plan comment or `todo__<issue-number>.md` exists, and overwrite the todo file. Callers use it when the existing plan is stale (wrong base, missing acceptance criteria, issue changed).
 
 ## Style

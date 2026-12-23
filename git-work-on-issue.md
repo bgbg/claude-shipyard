@@ -63,9 +63,9 @@ Prepare working on a GitHub issue by creating a properly named branch and annota
    - Do not edit code in this command. Step 9 hands off to `/make-plan` (and to `/plan-ok` with `--skip-plan` or `--auto`).
 
 9) Unless `--no-plan` is set, call /make-plan --from-issue <issue number> --branch <derived-branch> <--no-tree only if `--no-tree` was given> [--base <resolved-base> if non-default]
-   - With `--skip-plan`: add `--short` to the `/make-plan` call, then run `/plan-ok <issue number>` without waiting for approval. Exception: if the short plan has an Open Question with two or more options, stop and present it.
+   - With `--skip-plan`: add `--short` to the `/make-plan` call, then run `/plan-ok <issue number>` without waiting for approval. `/plan-ok` takes the recommended option of each open question and prints the choice it assumed. Exception: if a question has several options and none marked recommended, stop and present it.
    - Default (no `--skip-plan`, no `--auto`): run the full `/make-plan` and stop; the user approves the plan and runs `/plan-ok`.
-   - With `--auto`: run the full `/make-plan` (no `--short`). If its Open Questions section says "No questions", run `/plan-ok <issue number>` without waiting for approval; otherwise stop and present the questions.
+   - With `--auto`: run the full `/make-plan` (no `--short`). Then run `/plan-ok <issue number>` without waiting for approval; it takes the recommended option of each open question and prints the choice it assumed. Stop and present the questions only if one has several options and none marked recommended.
 
 ## Arguments (from $ARGUMENTS)
 - `--issue <number|url>`: Target issue identifier (flag form).
@@ -73,7 +73,7 @@ Prepare working on a GitHub issue by creating a properly named branch and annota
 - `--no-tree`: Create a regular branch in the current checkout instead of a worktree. Default: worktree at `.trees/<branch-slug>`.
 - `--base <branch>`: Base branch to fork from. Resolution order: this flag → repo default branch.
 - `--skip-plan`: For trivial issues. Writes a short plan (branch strategy and acceptance criteria) and starts `/plan-ok` without waiting for plan approval.
-- `--auto`: Off by default. Full plan; start `/plan-ok` without waiting for approval when the plan has no open questions.
+- `--auto`: Off by default. Full plan; start `/plan-ok` without waiting for approval. Open questions take their recommended option, which `/plan-ok` prints.
 - `--no-plan`: Do not call `/make-plan`. Only report an existing plan (step 7) and stop.
 
 ## Heuristics

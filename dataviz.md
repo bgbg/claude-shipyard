@@ -17,6 +17,7 @@ Create or revise publication-quality figures for the current project. Every figu
 - **Spines:** only bottom and left. Top and right spines must be removed (`sns.despine()` or `ax.spines["top"].set_visible(False)` etc.).
 - **Grid lines:** none unless the user explicitly requests them or the chart type strictly requires them (e.g., a Cleveland dot plot where alignment to a shared axis is the whole point). Default is no grid.
 - **Axis ticks:** use sparingly. Remove minor ticks. Reduce major tick count to the minimum needed for orientation. Use `MaxNLocator(nbins=...)` or explicit tick positions.
+- **X axis direction:** never invert it. Values always increase left to right, even when the figure's text is Hebrew or Arabic (right-to-left languages). Numbers are read left to right in every language. Translate titles, labels and category names as needed, and right-align RTL titles if appropriate, but do not mirror the axis, the bars or the panel data (no `ax.invert_xaxis()`, no reversed `set_xlim(max, 0)`). Put category labels on the left, where the bars start.
 - **Y-axis labels:** never rotated. Labels are horizontal — `rotation=0`, `ha="right"`, and `ma="left"` (multi-line alignment) are all required. `ma="left"` left-aligns wrapped lines so a multi-line label reads as a tidy block instead of a ragged right edge. If a label is too long, break it into multiple lines and align properly:
   ```python
   ax.set_ylabel("Share of\nmonthly posts", rotation=0, ha="right", ma="left", y=1, labelpad=...)
@@ -40,6 +41,21 @@ Create or revise publication-quality figures for the current project. Every figu
 - **Sort order:** largest category at the top, smallest at the bottom. The reader's eye should scan top-down by magnitude.
 - **Labels:** place the count/value label at the end of each bar (inside or outside depending on bar length), coloured to match the bar.
 - No grid lines on the value axis. The direct labels make them redundant.
+
+### Sort Order Must Be Visible
+
+- Sort categories by a quantity the reader can see along one aligned edge. A 100% stacked bar sorted by the sum of its first two segments looks random, because that boundary sits at a different place in every row. Either sort by the first segment (the one that starts at the axis) or change the chart type (see the next section).
+- Say what the order is in the note under the chart when it is not obvious.
+- Put a catch-all row ("unknown", "other") last, outside the sort.
+- If the title makes a ranking claim ("X leads"), add an `assert` in the script that fails when the data stops supporting it.
+
+### Likert-Like Data (stance, agreement, sentiment)
+
+- When categories run from negative through neutral to positive, use a diverging stacked bar, not a 100% stacked bar: negative answers grow left from a common zero line, positive answers grow right, mildest next to the line and strongest outermost.
+- Put the answers that take no side (neutral, unclear, no answer) in a separate panel beside the diverging bars, with its own zero, so they do not shift the zero line.
+- Sort rows by the negative share (or by the net), so the bar edges form a staircase.
+- The x axis is still never inverted: the negative side is simply the values below zero.
+- Parts of a whole with no negative and positive side (kinds of text, sources) stay as 100% stacked bars, ordered by the share of the first segment.
 
 ### Colour
 

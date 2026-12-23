@@ -15,10 +15,9 @@ Prepare working on a GitHub issue by creating a properly named branch and annota
    - Verify the issue is open. Abort if closed.
 
 2) Determine base branch
-   - Resolve in this priority: explicit `--base <branch>` argument → `CC_BASE_BRANCH` environment variable → repository default branch (typically `main`).
-   - Fetch only the base branch: `git fetch origin <base-branch>:<base-branch>`.
-   - Fast-forward the base branch to match remote.
-   - **Note**: With a worktree (the default), work off `origin/<resolved-base>` and ignore current branch state and uncommitted changes.
+   - Resolve in this priority: explicit `--base <branch>` argument → repository default branch (typically `main`).
+   - Fetch only the base branch: `git fetch origin <base-branch>`. Do not use the `<base>:<base>` form: git refuses to fetch into a branch that is checked out, and the base usually is checked out in the main checkout.
+   - With a worktree (the default), fork from `origin/<base-branch>` and ignore the current branch state and uncommitted changes. The local base branch is not touched.
 
 3) Ensure clean working tree
    - Worktree (default): ignore uncommitted changes in the current working tree (the worktree is independent).
@@ -34,7 +33,7 @@ Prepare working on a GitHub issue by creating a properly named branch and annota
 
 5) Create and switch branch
    - Worktree (default):
-     - Create git worktree in `.trees/<branch-slug>` and work there. `<branch-slug>` is the branch name with `/` replaced by `-` (`fix/42-login-error` → `.trees/fix-42-login-error`). `/plan-ok` reuses this worktree.
+     - Create git worktree in `.trees/<branch-slug>`, forked from `origin/<base-branch>` (`git worktree add .trees/<branch-slug> -b <derived-branch> origin/<base-branch>`), and work there. `<branch-slug>` is the branch name with `/` replaced by `-` (`fix/42-login-error` → `.trees/fix-42-login-error`). `/plan-ok` reuses this worktree.
      - Copy environment files to the new worktree: `.env`, `.env.local`, `.env.*` (if they exist in the main working directory).
      - Log which files were copied (or note if none exist).
      - Exclude the whole `.trees` directory from Time Machine (macOS only, idempotent, no sudo): `command -v tmutil >/dev/null && tmutil addexclusion "$(git rev-parse --show-toplevel)/.trees"`. Excluding the parent covers every worktree under it, including ones created earlier. Committed work stays backed up in the main repo's `.git`.
@@ -71,7 +70,7 @@ Prepare working on a GitHub issue by creating a properly named branch and annota
 - `--issue <number|url>`: Target issue identifier (flag form).
 - `<issue>`: Positional target issue identifier (number or GitHub issue URL).
 - `--no-tree`: Create a regular branch in the current checkout instead of a worktree. Default: worktree at `.trees/<branch-slug>`.
-- `--base <branch>`: Base branch to fork from. Resolution order: this flag → `CC_BASE_BRANCH` env var → repo default branch.
+- `--base <branch>`: Base branch to fork from. Resolution order: this flag → repo default branch.
 - `--skip-plan`: For trivial issues. Writes a short plan (branch strategy and acceptance criteria) and starts `/plan-ok` without waiting for plan approval.
 - `--auto`: Off by default. Full plan; start `/plan-ok` without waiting for approval when the plan has no open questions.
 - `--no-plan`: Do not call `/make-plan`. Only report an existing plan (step 7) and stop.

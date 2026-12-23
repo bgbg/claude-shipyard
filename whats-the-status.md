@@ -10,6 +10,7 @@ Analyze git branches/worktrees and todo files to report development status.
 ## Inputs
 - Optional: `<todo_file>` or `<branch_name>` to analyze specific item only
 - `--quick`: Only show branch ↔ todo correlation and merge status, skip detailed commit-vs-plan comparison
+- `--update-todo`: Write the status of each plan step back into its todo file (step 7). Default: report only.
 
 ## Analysis Steps
 
@@ -35,7 +36,7 @@ Analyze git branches/worktrees and todo files to report development status.
    - Summarize: completion status, pending items, deviations
 
 5. **Check merge status**
-   - Determine if branch is merged into the base branch (`CC_BASE_BRANCH`, else the repo default branch)
+   - Determine if branch is merged into its base branch (the `Base:` line of its todo file, else the repo default branch)
    - For merged branches: recommend removal
 
 6. **Report orphaned items**
@@ -43,8 +44,8 @@ Analyze git branches/worktrees and todo files to report development status.
    - Branches without corresponding todo files: report as orphaned
 
 7. **Update todo files**
-   - if the user asked to update todo file(s) either by context or using --update-todo flag, update the todo file(s) with the current status of the branch(es) and the todo plan steps.
-   - the todo file(s) should be updated with by marking the completed, partially completed and not started steps as such using emojis.
+   - Only when the user asked for it, in the conversation or with `--update-todo`: update each todo file with the current status of its branch.
+   - Mark every plan step with a text prefix: `[x]` completed, `[~]` partially completed, `[ ]` not started. No emojis.
 
 ## Output Format
 

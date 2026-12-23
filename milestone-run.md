@@ -19,7 +19,7 @@ Execute a GitHub milestone end-to-end: plan, implement, review, merge, close —
      - If a worktree exists at any path for this branch, reuse that path (it may differ from the canonical default if the user moved it).
      - If no worktree exists, create one: `git worktree add <path> <integration-branch>`. Fetch first if needed.
    - All milestone-level git operations (merges, pushes, the final integration→main PR creation) run inside this worktree via `git -C <worktree-path>`. The project's main directory is never checked out to the integration branch.
-   - Once resolved, pass `--base <integration-branch>` to every sub-command and name the integration branch in every sub-agent brief. Shell variables do not persist between commands or reach sub-agents, so do not rely on exporting `CC_BASE_BRANCH`.
+   - Once resolved, pass `--base <integration-branch>` to every sub-command and name the integration branch in every sub-agent brief. Shell variables do not persist between commands or reach sub-agents, so the base travels only as `--base` and as the plan's `Base:` line.
 3. **Determine execution order**:
    - **Preferred**: Parse `### Wave N` structure from the same milestone comment.
    - **Fallback**: Derive from `Blocked by #N` / `Depends on #N` in issue bodies. Present derived order for user confirmation.
@@ -64,7 +64,7 @@ Execute a GitHub milestone end-to-end: plan, implement, review, merge, close —
 7. **Pre-start check** — Before starting the issue:
    - Read `<integration-worktree-path>/DECISIONS.md` (if present) for decisions from earlier issues, so this issue's work is consistent with them.
    - Ensure the plan exists: if `todo__<issue-number>.md` is present in the root of the main checkout (upfront mode), use it; if absent (lazy mode — the default), generate it now inside this sub-agent: `/make-plan --from-issue <number> --base <integration-branch>`. Generating lazily against the current integration HEAD also means later-wave plans reflect prior waves' merged work.
-   - Confirm the plan carries the issue's **acceptance criteria** (each with its verification method). If missing, regenerate the plan — the spec-conformance gate in step 9 needs them.
+   - Confirm the plan carries the issue's **acceptance criteria** (each with its verification method). If missing, regenerate the plan — the spec-conformance gate in step 9 needs them. Every regeneration in this step is `/make-plan --from-issue <number> --base <integration-branch> --regenerate`; without `--regenerate`, `/make-plan` copies the old plan back from the issue comment.
    - Confirm the plan's `Base:` line matches the current integration branch. If it points to `main` or a stale branch, regenerate.
    - Re-read the issue from GitHub (`gh issue view`). Compare against the plan. If the issue was materially updated since the plan was created (new requirements, changed scope, new comments with decisions), regenerate the plan with `--base <integration-branch>`.
 
@@ -102,7 +102,8 @@ Run only when all milestone issues are closed.
 
 16. **Cleanup** — Do NOT check out `main` in the project's main directory. The cleanup leaves the user's main directory on whatever branch they had before milestone-run started.
     - Refresh main's ref locally: `git fetch origin main` (no checkout).
-    - Remove the integration worktree: `git worktree remove <integration-worktree-path>` (use `--force` only if confirmed by user).
+    - Delete `<integration-worktree-path>/DECISIONS.md` first: it is untracked, and `git worktree remove` refuses a worktree that holds untracked files.
+    - Remove the integration worktree: `git worktree remove <integration-worktree-path>`. If it still refuses, list what is left in it and use `--force` only if confirmed by user.
     - Delete the integration branch locally and remotely: `git branch -d <integration-branch>` and `git push origin --delete <integration-branch>`.
     - If any other stray worktrees exist on the integration branch, remove them too.
 

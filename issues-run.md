@@ -13,7 +13,7 @@ Execute multiple GitHub issues end-to-end: for each issue, run the full cycle �
 - `--isolated`: force every issue into its own sub-agent so the orchestrator stays lean (the model `/milestone-run` uses).
 - `--parallel`: run isolated issues concurrently (max 3 at a time). Applies only to issues that run isolated — all of them under `--isolated`, the isolated subset under `--auto`; ignored for issues running shared/inline.
 - `--no-reorder`: Keep the user-specified order. Default: allow reordering when dependencies suggest a better order.
-- `--base <branch>`: Base branch for all issues. Default: `CC_BASE_BRANCH` env var, else repo default branch.
+- `--base <branch>`: Base branch for all issues. Default: repo default branch.
 - `--merge`: Also merge PRs whose base is the repo default branch. Default: a PR into the default branch is left open for the user (`/git-pr-merge` from the issue's worktree merges and cleans up); a PR into any other base (e.g. a milestone integration branch) merges automatically.
 - `--no-merge`: Never merge, whatever the base.
 - `--dry-run`: Print the planned execution order and exit without doing work.
@@ -41,7 +41,7 @@ Plans require the most user intervention (open questions, scope clarifications),
 6. For each issue **in order**:
    - Run `/git-work-on-issue <issue> --base <base>` — creates the branch, worktree (its default), and the plan via `/make-plan`, then stops. Do not pass it `--auto` or `--skip-plan` (its `--auto` is unrelated to this command's `--auto`); Phase 2 runs `/plan-ok`.
    - If `/make-plan` raises Open Questions that need answers, resolve them with the user now. Use `/say` to alert the user if they have stepped away.
-   - Confirm `todo__<issue>.md` exists in the root of the main checkout, its `Base:` line matches the resolved base, and it carries the issue's **Acceptance Criteria** (each with a verification method). If criteria are missing, regenerate the plan — the spec-conformance gate in Phase 2 needs them.
+   - Confirm `todo__<issue>.md` exists in the root of the main checkout, its `Base:` line matches the resolved base, and it carries the issue's **Acceptance Criteria** (each with a verification method). If criteria are missing, regenerate the plan (`/make-plan --from-issue <issue> --base <base> --regenerate`) — the spec-conformance gate in Phase 2 needs them.
 7. After all plans are ready, print a one-line summary per issue (branch, worktree path, plan file).
 
 ### Phase 1.5: Decide isolation per issue

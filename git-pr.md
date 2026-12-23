@@ -33,7 +33,7 @@ Create a well-formed GitHub Pull Request for the current project, ensuring the b
        - If no issue number can be determined, ask once whether to proceed without an issue link; abort if declined.
 
 4) Create PR (bias for action)
-   - Resolve base branch in this priority: explicit `--base <branch>` argument → `CC_BASE_BRANCH` environment variable → repo default branch.
+   - Resolve base branch in this priority: explicit `--base <branch>` argument → repo default branch.
    - Execute `gh pr create` with generated `--title`, `--body`, `--base <resolved-base>`. Set `--head` for forks if needed.
    - On failure, surface the exact `gh` error; suggest likely next steps (e.g., set upstream, authenticate, fix insufficient scopes) and stop.
    - Print resulting PR URL.
@@ -65,6 +65,6 @@ Create a well-formed GitHub Pull Request for the current project, ensuring the b
 
 ## Arguments (from $ARGUMENTS)
 - `--issues "123,456"`: Explicitly specify issue numbers to close (adds `Closes #<number>` footers to PR body). If not provided, infers from branch name pattern (e.g., `feature/123-add-auth` → issue #123).
-- `--base "<branch>"`: Target branch to merge into. Resolution order: this flag → `CC_BASE_BRANCH` env var → repo default branch.
+- `--base "<branch>"`: Target branch to merge into. Resolution order: this flag → repo default branch.
 - `--comment`: Add a summary comment to linked issue(s) with PR details. (default: skip)
 - `--no-code-review`: Skip the code review after PR creation.

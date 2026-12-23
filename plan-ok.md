@@ -21,7 +21,7 @@ Start implementing the plan, adhering to it and the user's instructions.
 
 ### 3) Parse and validate
 - **Branch strategy**: Extract from "## Branch Strategy" section. Read `Branch:`, `Worktree:`, and `Base:` lines. If missing and not in Open Questions, abort: "Cannot proceed - plan must specify branch name and worktree preference"
-- **Base branch resolution**: Use the plan's `Base:` line if present. If missing, fall back to `CC_BASE_BRANCH` env var, then to the repo default branch. Do not silently default to `main` if the plan was generated with a non-default base.
+- **Base branch resolution**: Use the plan's `Base:` line if present. If missing, fall back to the repo default branch. Do not silently default to `main` if the plan was generated with a non-default base.
 - **Open questions**: If "No questions", proceed. If all single-option, proceed automatically. If multi-option unanswered, present to user and wait.
 - **Contradictions**: Answers take precedence over plan text — update plan silently. If answers contradict each other, ask user.
 

@@ -10,14 +10,14 @@ Create a concise, implementation-ready plan. Do not change any existing code.
 Before generating, determine branch strategy:
 - Branch name: user-specified `--branch <name>`, or auto-generate as `[fix|develop|feature]/<issue-number>-<kebab-description>` (the same pattern as `/git-work-on-issue`)
 - Worktree: default ON unless `--no-tree` specified
-- Base branch: resolve in priority order: explicit `--base <branch>` argument → `CC_BASE_BRANCH` environment variable → repo default branch (typically `main`). Always record the resolved base in the plan.
+- Base branch: resolve in priority order: explicit `--base <branch>` argument → repo default branch (typically `main`). Always record the resolved base in the plan.
 - If branch/worktree preference is clear: include "Branch Strategy" section in plan
 - If unclear: omit section, add Open Question Q0 asking about it with options and implications
 
 ## Issue Mode (`--from-issue <number|url>` or positional number)
 1. **Fetch in parallel**: issue data (`gh issue view <issue> --json number,title,state,body,comments`) and add "planning" label (non-blocking)
 2. Verify issue is open. Abort if closed.
-3. **Check for existing plan** (from fetched comments, newest-first):
+3. **Check for existing plan** (from fetched comments, newest-first). With `--regenerate`, skip this step: ignore plan comments and any existing todo file, and write a new plan in step 4.
    - **Found**: Copy to `todo__<issue-number>.md`, append any comments on open questions. Do not regenerate. Exit.
    - **Not found**: Check for existing `todo__<issue-number>.md`. If exists, ask user whether to regenerate or keep.
 4. Only if no existing plan: analyze issue content and generate plan
@@ -54,7 +54,8 @@ Optional (add only if they reduce ambiguity): Scope/Non-Goals, Requirements/Cons
 - `--no-tree`: Record `Worktree: no` (default: `Worktree: yes`)
 - `--branch <name>`: Custom branch name
 - `--short`: Short plan for trivial issues (see Short Mode)
-- `--base <branch>`: Base branch to fork from. Resolution order: this flag → `CC_BASE_BRANCH` env var → repo default branch.
+- `--regenerate`: Write a new plan even if a plan comment or `todo__<issue-number>.md` exists, and overwrite the todo file. Callers use it when the existing plan is stale (wrong base, missing acceptance criteria, issue changed).
+- `--base <branch>`: Base branch to fork from. Resolution order: this flag → repo default branch.
 
 ## Style
 - Expert audience, crisp, skimmable. Bullets over paragraphs. Backticks for code.

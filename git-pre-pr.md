@@ -11,10 +11,10 @@ Perform a fast, high-signal self-review of the current branch before opening a P
    - You may work in a worktree or the main repo. Keep this in mind.
    - Run these two tasks in parallel:
      - **Task A — Tests**: Detect and run the project's test suite (e.g., `make test`, `npm test`, `pytest`, or a test script if one exists). Skip if `--no-tests` or `--fast` is provided.
-     - **Task B — Fetch and merge-base**: Detect repo and current branch. Resolve base in this priority: explicit `--base <branch>` argument → `CC_BASE_BRANCH` environment variable → repo default branch via `gh repo view --json defaultBranchRef`. Then fetch base: `git fetch origin <base>`. Then compute comparison base: `git merge-base origin/<base> HEAD`.
+     - **Task B — Fetch and merge-base**: Detect repo and current branch. Resolve base in this priority: explicit `--base <branch>` argument → repo default branch via `gh repo view --json defaultBranchRef`. Then fetch base: `git fetch origin <base>`. Then compute comparison base: `git merge-base origin/<base> HEAD`.
    - Do not check for GitHub authentication beforehand. If authentication fails, handle the error and attempt to authenticate.
    - **Do NOT checkout the base branch**. Use `origin/<base>` for comparison — this avoids triggering file watchers and IDE reloads.
-   - If tests fail, abort with a notice that specifies which tests failed.
+   - If tests fail, do not abort: name the failing tests at the top of the report, set the spec-conformance verdict to `fail` (step 2), and still run the remaining steps so the caller gets the full report in one pass.
 
 2) Spec-conformance gate (when working on an issue)
    Checks "did we build what the spec said," distinct from the code-quality checks below. This is the single chokepoint for acceptance-criteria verification — `/milestone-run` and `/issues-run` both rely on this step's verdict.
@@ -26,7 +26,7 @@ Perform a fast, high-signal self-review of the current branch before opening a P
      - **Spec critic**: only when a criterion cannot be settled by a test, a command, or `/run`, spawn one independent sub-agent that judges the diff against those criteria and returns a per-criterion verdict (met / not-met / unclear) with evidence. It does not assess code quality.
    - **Verdict** — report per-criterion `met` / `not-met` / `unverified`, plus an overall gate result:
      - `pass` — every criterion met.
-     - `fail` — one or more criteria not met. State clearly: **DO NOT OPEN THE PR**, and list the failed criteria.
+     - `fail` — one or more criteria not met, or the test suite failed in step 1. State clearly: **DO NOT OPEN THE PR**, and list the failed criteria.
      - `incomplete` — criteria could not be fully verified (e.g. `--fast`/`--no-tests`, or behavior not exercisable). Treat as not-passed; name what was skipped.
    - This verdict is the gate other commands key on. Under `--fast`/`--no-tests`, criteria needing a test/suite run are `unverified` and the overall result is at best `incomplete`.
 
@@ -58,7 +58,7 @@ Perform a fast, high-signal self-review of the current branch before opening a P
 ## Arguments (from $ARGUMENTS)
 - `--no-tests`: Skip running tests. The spec-conformance gate then reports `incomplete` (step 2).
 - `--fast`: Skip tests and suggestions, only run critical checks. Produces a minimal report.
-- `--base <branch>`: Base branch to compare against. Resolution order: this flag → `CC_BASE_BRANCH` env var → repo default branch.
+- `--base <branch>`: Base branch to compare against. Resolution order: this flag → repo default branch.
 
 ## Heuristics
 - If the current branch equals the base branch, abort with a short notice.

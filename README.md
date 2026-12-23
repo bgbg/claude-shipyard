@@ -16,15 +16,12 @@ These are personal commands that have evolved over months of daily use. They lea
 ### Code review and PRs
 - **`/git-pre-pr`** — Comprehensive self-review before opening a PR (tests, secrets scan, exception-handling check, maintainability, missing tests, etc.).
 - **`/git-pr`** — Create a well-formed PR with auto-generated title and body.
-- **`/gh-code-review`** — Read and analyze code-review comments, grouped by severity.
-- **`/git-add-commit-push`** — Stage, commit (with an auto-generated message), and push.
-- **`/git-pr-merge`** — Merge the current PR and clean up branches/worktrees.
-- **`/pr-merged`** — Post-merge cleanup.
+- **`/git-pr-merge`** — Merge the current PR, clean up (issue, todo file, branch, worktree) and verify the cleanup. Run it on an already-merged PR to do only the cleanup.
 
 ### Multi-issue orchestration
 - **`/issues-run`** — Run a full plan→implement→review cycle over a list of issues. Sequential by default, `--parallel` for waves. Plans first (where humans intervene most), then execute. PRs into the default branch are left for you to merge (`--merge` to auto-merge); PRs into other bases merge automatically.
 - **`/milestone-plan`** — Turn a brainstorm or design doc into a GitHub milestone with issues and a dedicated integration branch + worktree.
-- **`/milestone-run`** — Execute a milestone end-to-end. Issue PRs target the milestone integration branch, never `main`, until everything's ready.
+- **`/milestone-run`** — Execute a milestone end-to-end. Issue PRs target the milestone integration branch, never `main`, until everything's ready. Decides per issue between a sub-agent and inline work; `--shared`, `--isolated` and `--sequential` override.
 - **`/brainstorm`** — Iterative brainstorm for large milestones, features, or architectural decisions.
 
 ### Misc

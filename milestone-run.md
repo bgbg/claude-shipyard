@@ -1,4 +1,5 @@
 ---
+argument-hint: "<milestone> [--shared|--isolated] [--sequential] [--skip <issues>] [--dry-run]"
 description: Execute a GitHub milestone by planning and implementing its issues in order, with parallel execution support. Use when user wants to execute a milestone, run a milestone, or implement all issues in a milestone.
 ---
 
@@ -27,7 +28,15 @@ Execute a GitHub milestone end-to-end: plan, implement, review, merge, close —
 
 ## Phase 2: Execute
 
-5. **Process waves sequentially** — For each issue in the wave, spawn one sub-agent that runs the *entire* per-issue pipeline (steps 7–9: pre-start check, implement, review, merge) in its own context. Up to 3 such sub-agents run in parallel per wave. The orchestrator never inlines a per-issue `/plan-ok`, `/code-review`, review-polling, or fix cycle — all of it lives inside the sub-agent, so its file reads, edits, and review-comment dumps stay out of the orchestrator's context. Each sub-agent returns ONLY a compact summary; the orchestrator must not pull the sub-agent's transcript. Brief each sub-agent with: issue number, integration branch, integration worktree path, `DECISIONS.md` path, the summary schema below, and the escalation rule (it cannot ask the user, so it reports `blocked` or `needs-review`).
+5. **Process waves sequentially** — Each issue runs the per-issue pipeline (steps 7–9: pre-start check, implement, review, merge) in one of two modes:
+   - **Isolated**: one sub-agent runs the entire pipeline in its own context, so its file reads, edits, and review output stay out of the orchestrator's context. It returns ONLY the compact summary below; the orchestrator does not pull its transcript. Up to 3 isolated issues of a wave run in parallel.
+   - **Shared**: the orchestrator runs the pipeline inline, one issue after another, and records the same summary fields itself.
+
+   Choosing the mode: `--isolated` forces every issue into a sub-agent, `--shared` forces every issue inline (mutually exclusive). Without either, decide per issue from its body and labels: **shared** for a small chore, doc change or trivial fix that touches about one file; **isolated** otherwise, and whenever the milestone is large enough that inline work would crowd the orchestrator's context. A sub-agent costs extra tokens, so use one when it keeps the orchestrator lean, not by habit. Show the mode per issue in the step-4 plan.
+
+   `--sequential` sets the concurrency to 1: isolated issues run one at a time, in wave order. The user gives it to keep the run's token use steady (for example, to avoid running out of credits mid-run); combine it with `--shared` to start no sub-agents at all.
+
+   Brief each sub-agent with: issue number, integration branch, integration worktree path, `DECISIONS.md` path, the summary schema below, and the escalation rule (it cannot ask the user, so it reports `blocked` or `needs-review`).
 
    Per-issue summary schema (the sub-agent's entire return value):
    ```
@@ -50,11 +59,11 @@ Execute a GitHub milestone end-to-end: plan, implement, review, merge, close —
    - **On clean merge**: `git -C <integration-worktree-path> push origin <integration-branch>`. Continue to step 7.
    - This means each wave's issue worktrees fork off the latest integration HEAD, which includes both prior waves' merges and any updates from `main`.
 
-**Steps 7–9 run inside the per-issue sub-agent** (one per issue, ≤3 parallel per wave), not in the orchestrator. The sub-agent performs all of the following, then returns the step-5 summary as its only output.
+**Steps 7–9 are the per-issue pipeline.** For an isolated issue the sub-agent performs all of them, then returns the step-5 summary as its only output. For a shared issue the orchestrator performs them inline.
 
 7. **Pre-start check** — Before starting the issue:
    - Read `<integration-worktree-path>/DECISIONS.md` (if present) for decisions from earlier issues, so this issue's work is consistent with them.
-   - Ensure the plan exists: if `todo__<issue-number>.md` is present in the root of the main checkout (upfront mode), use it; if absent (lazy mode — the default), generate it now inside this sub-agent: `/make-plan --from-issue <number> --base <integration-branch>`. Either way the generation and its codebase reads happen in the sub-agent's context, not the orchestrator's. Generating lazily against the current integration HEAD also means later-wave plans reflect prior waves' merged work.
+   - Ensure the plan exists: if `todo__<issue-number>.md` is present in the root of the main checkout (upfront mode), use it; if absent (lazy mode — the default), generate it now inside this sub-agent: `/make-plan --from-issue <number> --base <integration-branch>`. Generating lazily against the current integration HEAD also means later-wave plans reflect prior waves' merged work.
    - Confirm the plan carries the issue's **acceptance criteria** (each with its verification method). If missing, regenerate the plan — the spec-conformance gate in step 9 needs them.
    - Confirm the plan's `Base:` line matches the current integration branch. If it points to `main` or a stale branch, regenerate.
    - Re-read the issue from GitHub (`gh issue view`). Compare against the plan. If the issue was materially updated since the plan was created (new requirements, changed scope, new comments with decisions), regenerate the plan with `--base <integration-branch>`.
@@ -67,7 +76,7 @@ Execute a GitHub milestone end-to-end: plan, implement, review, merge, close —
    - If critical or serious review problems remain after those 2 rounds, set `status: needs-review` in the summary (do not block the wave).
    - `/git-pr-merge --no-fix` → verify issue closed
    - `/git-pr-merge` updates the integration worktree in place (`git -C <integration-worktree-path> pull --ff-only`); nothing is checked out in the project's main directory.
-   - **Return** the step-5 summary as the sub-agent's entire output — nothing else.
+   - **Isolated**: return the step-5 summary as the sub-agent's entire output — nothing else.
 
 10. **Post-close refresh** — After each issue is closed:
     - Re-fetch only issue numbers and `updatedAt` (`gh issue list --milestone "<title>" --json number,updatedAt`) to detect additions or changes cheaply. Pull a full body only for an issue that is new or whose `updatedAt` moved — do not re-dump every body.
@@ -106,11 +115,14 @@ Run only when all milestone issues are closed.
 - `--skip <issues>`: Comma-separated issue numbers to skip
 - `--start-from <wave>`: Resume from specific wave
 - `--dry-run`: Show plan without executing
+- `--isolated`: Run every issue in its own sub-agent. Default: decide per issue (step 5).
+- `--shared`: Run every issue inline in the orchestrator's context; no per-issue sub-agents.
+- `--sequential`: One issue at a time, no parallel sub-agents. Default: up to 3 isolated issues in parallel per wave.
 - `--no-final-review`: Skip the cumulative review on the integration→main PR (Phase 3 step 14)
 - `--no-merge-to-main`: Stop after closing all issues; do not open or merge the integration→main PR. Useful when the user wants to review the integration branch manually before merging.
 
 ## Constraints
-- Max 3 parallel issues, max 2 fix-review cycles per issue, max 2 spec-conformance-gate cycles per issue
+- Max 3 parallel issues (1 with `--sequential`), max 2 fix-review cycles per issue, max 2 spec-conformance-gate cycles per issue
 - The spec-conformance gate runs inside `/git-pre-pr` (verifies the build against the issue's acceptance criteria: tests + `/run` + spec critic). Its verdict must be `pass` before merge — `fail`/`incomplete` blocks. It is separate from code review. No merge with unmet acceptance criteria.
 - Always use worktrees.
 - Blocked issues don't block the pipeline. Single failure doesn't stop the milestone.

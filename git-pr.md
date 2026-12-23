@@ -48,7 +48,7 @@ Create a well-formed GitHub Pull Request for the current project, ensuring the b
 6) Code review (on by default, skip with `--no-code-review`)
    - This is the only place in the workflow that runs code review. `/plan-ok`, `/issues-run` and `/milestone-run` rely on it.
    - Run `/code-review high <pr-number> --fix`. It reviews in chat and applies the fixes to the working tree.
-   - Re-run the tests, then commit and push via `/git-add-commit-push`.
+   - Re-run the tests, then commit and push the fixes.
    - If the review found critical or serious problems, run one more round. Maximum 2 rounds.
 
 ## Heuristics

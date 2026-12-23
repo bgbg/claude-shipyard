@@ -1,5 +1,6 @@
 ---
-description: Merge the PR for current branch and clean up branches
+description: Merge the PR for the current branch and clean up (issue, todo file, branch, worktree). Also use after a PR was merged on GitHub, to run only the cleanup.
+argument-hint: "[--no-fix] [--no-cleanup] [--force-delete]"
 ---
 
 # Git PR Merge
@@ -16,15 +17,16 @@ Assume we are authenticated with GitHub. Run the commands without checking and d
    - Use this name in later steps (PR lookup, branch deletion, worktree removal). Abort if it is the repo default branch.
 
 2) Fix outstanding review comments (on by default)
-   - If the conversation context contains code review comments (e.g., from `/code-review` or `/gh-code-review`), fix all of them before merging.
-   - Commit the fixes using `/git-add-commit-push`.
+   - If the conversation context contains code review comments (e.g., from `/code-review`), fix all of them before merging.
+   - Commit and push the fixes.
    - Skip this step if `--no-fix` is passed.
 
 3) Find and merge PR
-   - Query `gh pr list --head <branch-name> --json number,state,baseRefName` for the branch from step 1.
+   - Query `gh pr list --head <branch-name> --state all --json number,state,baseRefName` for the branch from step 1 and take the newest PR.
    - If no PR exists, abort with error message.
    - Capture `baseRefName` — this is the branch the PR merged into (may be `main`, `master`, or a milestone integration branch like `milestone/7-foo`).
-   - Execute `gh pr merge <pr-number> --merge` to merge the PR.
+   - If the PR is already merged (for example, merged on GitHub), skip step 2 and the merge, and go to the cleanup.
+   - Otherwise execute `gh pr merge <pr-number> --merge` to merge the PR.
    - If merge fails, abort with error message.
 
 4) Post-merge cleanup (default behavior)
@@ -40,7 +42,17 @@ Assume we are authenticated with GitHub. Run the commands without checking and d
    - Remove `todo__<issue-number>.md` from the root of the main checkout if present (non-blocking).
    - Remove the `work-in-progress` label from the linked issue: `gh issue edit <issue-number> --remove-label "work-in-progress"` (non-blocking).
    - Close open PR review comment threads: Use `gh api` to resolve any open review comment conversations on the merged PR (non-blocking; continue if none found).
-   - If it is clear what github issue this PR was for (e.g., from branch name or PR title), verify it was closed by the merge. If not, notify the user.
+   - Close the linked issue (from the PR body's `Closes #<n>`, else the branch name) if the merge did not: GitHub closes it only when the PR merges into the default branch. `gh issue close <issue-number> --comment "Closed by PR #<pr-number>."`
+
+5) Verify the cleanup
+   - Check each item and fix what is left over before reporting:
+     - Issue: `gh issue view <issue-number> --json state` is `CLOSED`.
+     - Todo file: `todo__<issue-number>.md` is gone from the root of the main checkout.
+     - Worktree: `git worktree list` has no entry on `<branch-name>`.
+     - Local branch: `git branch --list <branch-name>` is empty.
+     - Remote branch: `git ls-remote --heads origin <branch-name>` is empty.
+   - Print one line per item (`done` or what remains and why). With `--no-cleanup`, the branch and worktree lines read `kept`.
+   - A local branch that `git branch -d` refuses to delete stays unless `--force-delete` was given: report it, do not force it.
 
 ## Arguments (from $ARGUMENTS)
 - `--no-fix`: Skip fixing review comments before merging.
@@ -48,7 +60,7 @@ Assume we are authenticated with GitHub. Run the commands without checking and d
 - `--force-delete`: Force delete local branch even if not fully merged (use `-D` instead of `-d`).
 
 ## Error handling
-- If PR doesn't exist: abort with "No PR found for current branch '<branch-name>'"
+- If PR doesn't exist: abort with "No PR found for branch '<branch-name>'"
 - If merge fails: abort with "Failed to merge PR #<number>. Check the PR status and try again."
 
 ## Examples

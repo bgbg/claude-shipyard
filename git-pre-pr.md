@@ -1,5 +1,6 @@
 ---
-description: Comprehensive self-review before PR submission
+description: Self-review of the current branch before a PR, covering tests, the acceptance-criteria gate, secrets and quality checks. Use when the user asks to check a branch before opening a PR.
+argument-hint: '[--base <branch>] [--fast] [--no-tests]'
 ---
 
 # Git Pre-PR
@@ -7,12 +8,11 @@ description: Comprehensive self-review before PR submission
 Perform a fast, high-signal self-review of the current branch before opening a PR for the project. Produce actionable improvements, risk callouts, and a concise review report. Do not generate a PR or PR text. Do not create any files - only report to the user.
 
 ## Behavior
-1) Setup and tests (run in parallel)
+1) Setup and tests
    - You may work in a worktree or the main repo. Keep this in mind.
-   - Run these two tasks in parallel:
+   - Two independent tasks:
      - **Task A — Tests**: Detect and run the project's test suite (e.g., `make test`, `npm test`, `pytest`, or a test script if one exists). Skip if `--no-tests` or `--fast` is provided.
      - **Task B — Fetch and merge-base**: Detect repo and current branch. Resolve base in this priority: explicit `--base <branch>` argument → repo default branch via `gh repo view --json defaultBranchRef`. Then fetch base: `git fetch origin <base>`. Then compute comparison base: `git merge-base origin/<base> HEAD`.
-   - Do not check for GitHub authentication beforehand. If authentication fails, handle the error and attempt to authenticate.
    - **Do NOT checkout the base branch**. Use `origin/<base>` for comparison — this avoids triggering file watchers and IDE reloads.
    - If tests fail, do not abort: name the failing tests at the top of the report, set the spec-conformance verdict to `fail` (step 2), and still run the remaining steps so the caller gets the full report in one pass.
 

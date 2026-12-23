@@ -123,14 +123,8 @@ Run only when all milestone issues are closed.
 - `--no-merge-to-main`: Stop after closing all issues; do not open or merge the integration→main PR. Useful when the user wants to review the integration branch manually before merging.
 
 ## Constraints
-- Max 3 parallel issues (1 with `--sequential`), max 2 fix-review cycles per issue, max 2 spec-conformance-gate cycles per issue
-- The spec-conformance gate runs inside `/git-pre-pr` (verifies the build against the issue's acceptance criteria: tests + `/run` + spec critic). Its verdict must be `pass` before merge — `fail`/`incomplete` blocks. It is separate from code review. No merge with unmet acceptance criteria.
-- Always use worktrees.
-- Blocked issues don't block the pipeline. Single failure doesn't stop the milestone.
-- Failed dependencies mark dependents as `blocked`.
+- Max 3 parallel issues (1 with `--sequential`), max 2 fix-review cycles per issue, max 2 spec-conformance-gate cycles per issue.
+- Always use worktrees; the project's main directory is left untouched.
+- A blocked or failed issue does not stop the milestone. Failed dependencies mark dependents as `blocked`.
 - Network/auth errors: retry once, then escalate.
 - No emojis, no time estimates.
-- Issue PRs target the milestone integration branch, never `main`. The integration→main merge requires explicit user confirmation and happens only after all issues are closed.
-- `main`→integration auto-merge runs at every wave boundary. On conflict, halt the milestone — do not attempt automatic resolution.
-- Every sub-command gets `--base <integration-branch>` explicitly; the plan's `Base:` line carries it into `/plan-ok`.
-- The integration branch lives in a dedicated worktree (`.trees/milestone-<n>-<slug>` by default). All milestone-level git operations use `git -C <integration-worktree-path>`. The project's main directory is never checked out to the integration branch and must be left untouched by milestone-run.

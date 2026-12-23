@@ -1,5 +1,6 @@
 ---
-description: Generate clear GitHub issue title and description, then create it
+description: Generate a clear GitHub issue title and description, then create the issue. Use when the user asks to file, open or create an issue.
+argument-hint: '[--body <text>] [--repo <owner/repo>] [--no-confirm] [--propose-labels]'
 effort: low
 ---
 

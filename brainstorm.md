@@ -1,5 +1,6 @@
 ---
 description: Iterative brainstorm for large milestones, features, or architectural decisions. Produces both a design document (the *why*) and a verifiable spec (the testable *what*). Use when user wants to brainstorm, design a milestone, or explore a large-scope idea through guided conversation.
+argument-hint: '[idea]'
 ---
 
 # Brainstorm
@@ -80,17 +81,3 @@ Guide the user through an iterative ideation session for a large milestone, feat
 - Backticks for code elements: `file.py`, `function()`, `ClassName`
 - No time estimates or emojis
 - Conversational tone during Phase 1, structured document in Phase 2
-
-## Examples
-```bash
-# Explicit invocation
-/brainstorm Add a backoffice admin panel for managing bot content
-
-# Invocation without args (will ask for description)
-/brainstorm
-
-# LLM auto-triggers on phrases like:
-# "help me design a milestone"
-# "let's brainstorm this feature"
-# "I want to think through a large change"
-```

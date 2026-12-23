@@ -1,5 +1,6 @@
 ---
-description: Plan is approved and ready to start work
+description: Implement an approved plan, from branch and worktree setup through the work to the pre-PR check and the PR. Use when the user approves a plan or says to start implementing it.
+argument-hint: '[<issue|plan-file>] [--no-pr] [--no-code-review]'
 ---
 
 # Plan OK
@@ -25,14 +26,14 @@ Start implementing the plan, adhering to it and the user's instructions.
 - **Open questions**: If "No questions", proceed. If all single-option, proceed automatically. If multi-option unanswered, present to user and wait.
 - **Contradictions**: Answers take precedence over plan text — update plan silently. If answers contradict each other, ask user.
 
-### 4) Post plan to GitHub (in parallel)
+### 4) Post plan to GitHub
 - `gh issue edit <issue-number> --add-label "work-in-progress" --remove-label "planning"`
 - `gh issue comment <issue-number> --body "<plan>"` (heredoc)
 
 ### 5) Setup branch and worktree
 Use the resolved base branch from step 3.
 
-**Worktree (`Worktree: yes`, or no `Worktree:` line)**: Check `git worktree list`. If exists for branch (`/git-work-on-issue` normally created it), switch to it. Otherwise create at `.trees/<branch-slug>` (the branch name with `/` replaced by `-`), forked from the resolved base: `git worktree add <path> -b <branch-name> origin/<base>`. Fetch the base first if needed: `git fetch origin <base>`. After creating it, set it up as `/git-work-on-issue` step 5 does: copy `.env`, `.env.local` and `.env.*` from the main checkout if they exist (log which), and exclude `.trees` from Time Machine (`command -v tmutil >/dev/null && tmutil addexclusion "$(git rev-parse --show-toplevel)/.trees"`, run from the main checkout).
+**Worktree (`Worktree: yes`, or no `Worktree:` line)**: Check `git worktree list`. If exists for branch (`/git-work-on-issue` normally created it), switch to it. Otherwise create at `.trees/<branch-slug>` (the branch name with `/` replaced by `-`), forked from the resolved base: `git worktree add <path> -b <branch-name> origin/<base>`. Fetch the base first if needed: `git fetch origin <base>`. After creating it, set it up as `/git-work-on-issue` step 5 does: copy `.env`, `.env.local` and `.env.*` from the main checkout if they exist (log which), list `.trees/` and `todo__*.md` in `info/exclude`, and exclude `.trees` from Time Machine (`command -v tmutil >/dev/null && tmutil addexclusion "$(git rev-parse --show-toplevel)/.trees"`, run from the main checkout).
 
 **No worktree (`Worktree: no`)**: Checkout the resolved base, fast-forward, then create the new branch off it. If the branch already exists, just check it out.
 

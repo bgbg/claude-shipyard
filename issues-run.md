@@ -1,5 +1,6 @@
 ---
-description: Work on a list of GitHub issues end-to-end (plan, implement, review; merge unless the base is the repo default branch). Claims all issues as work-in-progress immediately, then auto-decides per issue between a shared context and isolated sub-agents (`--shared`/`--isolated` to force); `--parallel` for concurrency. Use when the user lists multiple issue numbers and wants the full cycle for each.
+description: Work on a list of GitHub issues end-to-end (plan, implement, review, and merge unless the base is the repo default branch). Use when the user lists several issue numbers and wants the full cycle for each.
+argument-hint: '<issues> [--shared|--isolated] [--parallel] [--base <branch>] [--merge|--no-merge] [--dry-run]'
 ---
 
 # Issues Run
@@ -89,20 +90,6 @@ Per-issue cycle:
     - List any blocked/failed issues with the specific reason. For `open-needs-review` due to unmet acceptance criteria, name the failed criteria.
 
 ## Constraints
-- **Claim first**: mark every issue `work-in-progress` before any other GitHub action (Phase 0 step 2), so the run owns the issues immediately. Skip only under `--dry-run`.
-- **Always use worktrees** (never modify the user's main checkout).
-- **Execution mode**: `--auto` (default) decides isolated-vs-shared per issue after planning; `--shared` forces all inline; `--isolated` forces all into sub-agents. `--shared` and `--isolated` are mutually exclusive (error if both given).
-- **Concurrency**: `--parallel` (max 3 at a time) applies only to isolated issues; it is ignored for issues running shared/inline.
-- **Isolation tie-break**: under `--auto`, when unsure, go by plan size (Phase 1.5).
-- **Max 2 fix-review cycles** per issue, then escalate via `/say`.
-- **Spec-conformance gate** runs inside `/git-pre-pr` (verifies the build against the issue's acceptance criteria: tests + `/run` + spec critic). Its verdict must be `pass` before opening the PR/merge; `fail`/`incomplete` → fix and re-run, max 2 cycles, then escalate via `/say` and mark `open-needs-review`. No merge with unmet criteria.
-- **No unattended merge into the default branch**: PRs into the repo default branch stay open for the user unless `--merge`. PRs into other bases merge automatically.
-- A single failed/blocked issue does NOT halt the rest of the run — mark it and continue.
+- Always use worktrees (never modify the user's main checkout).
+- `--shared` and `--isolated` are mutually exclusive (error if both given).
 - No emojis, no time estimates in the summary.
-
-## Examples
-- `/issues-run 727 782 783` — auto mode: claim all three immediately, plan, then decide per issue whether to isolate or run inline, in dependency-aware order.
-- `/issues-run 727,782,783 --shared` — handle all three inline in one shared context (good for small, unrelated chores).
-- `/issues-run 727 782 783 --isolated --parallel` — each issue in its own sub-agent, up to 3 concurrent.
-- `/issues-run 727 782 --merge` — also merge the PRs into the default branch instead of leaving them for `/git-pr-merge`.
-- `/issues-run 727 782 783 --dry-run` — claim nothing; show the planned order and modes, then exit.

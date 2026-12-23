@@ -1,5 +1,6 @@
 ---
-description: Review user-edited plan for contradictions and validate coherence
+description: Review a plan the user edited, resolving contradictions and checking completeness and coherence. Use when the user says they changed a plan or answered its open questions.
+argument-hint: '[<issue|plan-file>] [--proceed]'
 ---
 
 # Plan Updated

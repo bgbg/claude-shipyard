@@ -1,18 +1,17 @@
 ---
-description: Create a well-formed GitHub Pull Request with auto-generated title and body
+description: Create a GitHub Pull Request for the current branch with a generated title and body, then run code review. Use when the user asks to open or create a PR.
+argument-hint: '[--base <branch>] [--issues "1,2"] [--comment] [--no-code-review]'
 ---
 
 # Git PR
 
-Create a well-formed GitHub Pull Request for the current project, ensuring the branch is pushed, metadata is set (title, body, reviewers, labels), and handling forks/drafts intelligently.
+Create a well-formed GitHub Pull Request for the current project, ensuring the branch is pushed, title and body are set, and an existing draft PR is reused.
 
 ## Behavior
 1) Ensure remote and push (attempt fast path)
    - Attempt `git push -u origin <branch>` if no upstream; otherwise `git push`.
-   - On failure:
-     - If behind: print actionable hint to run `git pull --rebase` and retry.
-     - If no upstream: suggest `git push -u origin <branch>` and retry after user action.
-     - If working tree is dirty or hooks fail: show exact git error and stop without masking it.
+   - On failure, fix the cause and push again: behind the remote → `git pull --rebase`; a failing git hook → fix what it reports.
+   - Stop and print the exact git error only for what you cannot resolve yourself (a rebase conflict that needs a decision, missing permissions).
 
 2) Detect an existing PR (best-effort)
    - Query `gh pr view --json number,state,url,headRefName,baseRefName,isDraft` for the branch.
@@ -25,20 +24,20 @@ Create a well-formed GitHub Pull Request for the current project, ensuring the b
      - Use the plan title (`todo__<issue-number>.md` in the root of the main checkout) or the issue title. Without either, summarize the commits in `<base>..HEAD` in one line.
      - If branch name matches pattern `feature/123-foo` or `fix/456-bar`, extract issue number for later use
    - Generate body:
-     - Concatenate all commit messages between `<base>..HEAD` using `git log --pretty=%B`
-     - Never include emojis in the PR body.
+     - Write it from the plan (`todo__<issue-number>.md`, when there is one) and the diff `<base>...HEAD`: a few bullets on what changed and why, then how it was verified (the acceptance criteria and their results, when a plan exists). Do not paste the commit messages.
+     - No emojis in the PR body.
      - **Issue linking**: The PR body includes a `Closes #<issue-number>` footer, so merging the PR closes the issue:
        - If `--issues` parameter provided: add `Closes #<number>` for each issue
        - Otherwise, infer issue number from branch name (e.g., `feature/123-add-auth` → `Closes #123`)
-       - If no issue number can be determined, ask once whether to proceed without an issue link; abort if declined.
+       - If no issue number can be determined, open the PR without an issue link and say so in the output.
 
 4) Create PR (bias for action)
    - Resolve base branch in this priority: explicit `--base <branch>` argument → repo default branch.
    - Execute `gh pr create` with generated `--title`, `--body`, `--base <resolved-base>`. Set `--head` for forks if needed.
-   - On failure, surface the exact `gh` error; suggest likely next steps (e.g., set upstream, authenticate, fix insufficient scopes) and stop.
+   - On failure, read the `gh` error, fix what you can (push the branch, correct the base) and retry once. Otherwise print the error verbatim and stop.
    - Print resulting PR URL.
 
-5) Post-create actions — run the applicable commands in parallel:
+5) Post-create actions:
    - If an existing draft PR was detected in step 2: `gh pr ready <pr-number>`
    - Remove `planning` label from linked issue(s): `gh issue edit <issue-number> --remove-label "planning"`
    - If `--comment` flag provided: `gh issue comment <issue-number> --body "<summary with PR link>"`
@@ -50,18 +49,6 @@ Create a well-formed GitHub Pull Request for the current project, ensuring the b
    - Run `/code-review high <pr-number> --fix`. It reviews in chat and applies the fixes to the working tree.
    - Re-run the tests, then commit and push the fixes.
    - If the review found critical or serious problems, run one more round. Maximum 2 rounds.
-
-## Heuristics
-- Prefer optimistic execution; let git/gh errors drive remediation.
-- If an open PR already exists, avoid duplicate creation and exit early.
-- Never swallow errors; print them verbatim and stop with clear next steps.
-
-## Examples
-- `git-pr` → create PR, auto-generate title/body, run code review.
-- `git-pr --no-code-review` → create PR without code review.
-- `git-pr --base "develop"` → create PR targeting the develop branch instead of main.
-- `git-pr --issues "123,456"` → create PR closing issues #123 and #456.
-- `git-pr --comment` → create PR and post summary comment to linked issue(s).
 
 ## Arguments (from $ARGUMENTS)
 - `--issues "123,456"`: Explicitly specify issue numbers to close (adds `Closes #<number>` footers to PR body). If not provided, infers from branch name pattern (e.g., `feature/123-add-auth` → issue #123).

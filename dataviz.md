@@ -1,5 +1,6 @@
 ---
-description: Create or revise a publication-quality data visualization following Tufte/Few/Doumont principles. Provide a description of the figure you want, optionally with a data source.
+description: Create or revise a publication-quality data visualization following Tufte/Few/Doumont principles. Use when the user asks for a chart, plot or figure, or to improve one. Takes a description of the figure, optionally with a data source.
+argument-hint: '<figure description> [data source]'
 ---
 
 # Data Visualization Skill

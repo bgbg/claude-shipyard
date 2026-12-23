@@ -7,8 +7,6 @@ argument-hint: "[--no-fix] [--no-cleanup] [--force-delete]"
 
 Take the last created PR for the current branch, merge it, and clean up the branch both locally and remotely.
 
-Assume we are authenticated with GitHub. Run the commands without checking and deal with errors if they occur.
-
 ## Behavior
 
 1) Determine the branch to merge, `<branch-name>` (for PR lookup and cleanup steps)
@@ -36,7 +34,7 @@ Assume we are authenticated with GitHub. Run the commands without checking and d
      - **If no other worktree has `<baseRefName>` checked out and the current location is a linked worktree** (`git rev-parse --git-dir` differs from `git rev-parse --git-common-dir`): run `git fetch origin <baseRefName>:<baseRefName>`. Do NOT check out the base inside the issue's worktree; the worktree must stay on `<branch-name>` so the next step finds it.
      - **If no other worktree has `<baseRefName>` checked out and the current location is the main checkout**: run `git checkout <baseRefName>` followed by `git pull --ff-only`.
    - Remove worktrees using the merged feature branch: Run `git worktree list` and parse output to find worktrees on `<branch-name>` (the branch from step 1, not the base), then `git -C <main-checkout> worktree remove <worktree-path>` for each, where `<main-checkout>` is the first entry of `git worktree list` (a worktree cannot be removed from inside itself) (non-blocking; continue if fails or no worktrees found).
-   - Delete branches (run in parallel):
+   - Delete branches:
      - Delete local merged branch: `git branch -d <branch-name>`
      - Delete remote merged branch: `git push origin --delete <branch-name>`
    - Remove `todo__<issue-number>.md` from the root of the main checkout if present (non-blocking).
@@ -59,16 +57,5 @@ Assume we are authenticated with GitHub. Run the commands without checking and d
 - `--no-cleanup`: Skip branch deletion (both local and remote).
 - `--force-delete`: Force delete local branch even if not fully merged (use `-D` instead of `-d`).
 
-## Error handling
-- If PR doesn't exist: abort with "No PR found for branch '<branch-name>'"
-- If merge fails: abort with "Failed to merge PR #<number>. Check the PR status and try again."
-
-## Examples
-- `git-pr-merge` → merge last PR for current branch and clean up
-- `git-pr-merge --no-cleanup` → merge PR but keep branches
-- `git-pr-merge --force-delete` → merge PR and force delete local branch
-
 ## Heuristics
-- This is a fast, script-like action. Minimal validation, maximum speed.
 - Use merge strategy (not squash or rebase) to preserve commit history.
-- Clean up both local and remote branches by default for hygiene.

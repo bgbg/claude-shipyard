@@ -1,5 +1,6 @@
 ---
-description: Prepare working environment for a GitHub issue
+description: Start work on a GitHub issue by creating its branch and worktree, labelling it work-in-progress and writing a plan. Use when the user asks to work on, start or pick up an issue.
+argument-hint: '<issue> [--base <branch>] [--no-tree] [--skip-plan|--auto|--no-plan]'
 ---
 
 # Git Work on Issue
@@ -9,8 +10,7 @@ Prepare working on a GitHub issue by creating a properly named branch and annota
 ## Behavior
 1) Fetch issue
    - Accept `--issue <number|url>` or positional `<issue>` as the first non-flag argument. If neither is provided, ask for the issue number.
-   - Fetch issue and repo metadata in parallel: `gh issue view <issue> --json number,title,state,labels` and `gh repo view --json nameWithOwner,defaultBranchRef`.
-   - Do not check for GitHub authentication beforehand. If authentication fails, handle the error and attempt to authenticate.
+   - Fetch issue and repo metadata: `gh issue view <issue> --json number,title,state,labels` and `gh repo view --json nameWithOwner,defaultBranchRef`.
    - Extract repository info from `nameWithOwner` and `defaultBranchRef.name`.
    - Verify the issue is open. Abort if closed.
 
@@ -36,11 +36,12 @@ Prepare working on a GitHub issue by creating a properly named branch and annota
      - Create git worktree in `.trees/<branch-slug>`, forked from `origin/<base-branch>` (`git worktree add .trees/<branch-slug> -b <derived-branch> origin/<base-branch>`), and work there. `<branch-slug>` is the branch name with `/` replaced by `-` (`fix/42-login-error` → `.trees/fix-42-login-error`). `/plan-ok` reuses this worktree.
      - Copy environment files to the new worktree: `.env`, `.env.local`, `.env.*` (if they exist in the main working directory).
      - Log which files were copied (or note if none exist).
+     - Keep the chain's local files out of git: make sure `.trees/` and `todo__*.md` are listed in `$(git rev-parse --git-common-dir)/info/exclude`, and append the lines that are missing. The file is local, so nothing is committed.
      - Exclude the whole `.trees` directory from Time Machine (macOS only, idempotent, no sudo): `command -v tmutil >/dev/null && tmutil addexclusion "$(git rev-parse --show-toplevel)/.trees"`. Excluding the parent covers every worktree under it, including ones created earlier. Committed work stays backed up in the main repo's `.git`.
    - With `--no-tree`: `git checkout <base>` then `git pull --ff-only`, then `git checkout -b <derived-branch>`.
 
 6) Push and annotate
-   - Run these three commands in parallel:
+   - Run these three commands:
      - `git push -u origin <derived-branch>`
      - `gh issue edit <issue> --add-label "work-in-progress"`
      - `gh issue comment <issue> --body "Starting work on this in branch [<derived-branch>](https://github.com/<owner>/<repo>/tree/<derived-branch>)."`
@@ -79,8 +80,3 @@ Prepare working on a GitHub issue by creating a properly named branch and annota
 - If the issue title starts with a ticket key like `ABC-123:`, strip the prefix and use the remainder for the slug, but keep the numeric GitHub issue id in the branch name.
 - Collapse repeated hyphens and trim hyphens from ends when forming the slug.
 - If the derived branch already exists locally or remotely, append a short timestamp suffix `-yyyymmddHHMM`.
-
-## Examples
-- `/git-work-on-issue 42` → reads issue, creates `fix/42-login-error` (if labeled `bug`), pushes, comments with branch link, and creates worktree in `.trees/fix-42-login-error`.
-- `/git-work-on-issue --issue 42 --no-tree` → same as above but creates the branch in the current checkout (aborts on uncommitted changes).
-- `/git-work-on-issue https://github.com/<owner>/<repo>/issues/42` → same as first example.

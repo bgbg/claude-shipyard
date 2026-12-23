@@ -1,5 +1,6 @@
 ---
 description: Create a GitHub milestone with issues from a brainstorm or design document. Use when user wants to break down a design into a milestone with trackable issues, or when brainstorm ends and user wants to proceed.
+argument-hint: '[--file <path> | <text>]'
 ---
 
 # Milestone Plan
@@ -37,6 +38,7 @@ Take a design document (from `/brainstorm`, a markdown file, or free-form descri
      - `git fetch origin main`
      - `git worktree add .trees/milestone-<milestone-number>-<slug> -b <branch-name> origin/main`
      - `git -C .trees/milestone-<milestone-number>-<slug> push -u origin <branch-name>`
+   - Keep the chain's local files out of git: make sure `.trees/` and `todo__*.md` are listed in `$(git rev-parse --git-common-dir)/info/exclude`, and append the lines that are missing. The file is local, so nothing is committed.
    - **If the branch already exists** (locally or remotely): do NOT abort. Check whether a worktree exists for it via `git worktree list`. If a worktree exists, reuse it. If not, create one at the canonical path: `git worktree add .trees/milestone-<milestone-number>-<slug> <branch-name>`. Then continue.
 8. **Create issues** — Create dependency-free issues first so dependents can reference their numbers. Assign to milestone, add labels.
 9. **Post execution plan comment** on milestone using this format (parseable by `/milestone-run`):
@@ -63,10 +65,6 @@ Take a design document (from `/brainstorm`, a markdown file, or free-form descri
 - No arguments: auto-detect from brainstorm session or ask user
 
 ## Constraints
-- Never create issues without user confirmation
-- Dependencies must be explicit in issue bodies
-- Max 3 parallel issues per wave
+- Dependencies must be explicit in issue bodies.
 - No emojis, no time estimates. Backticks for code elements.
 - Issue titles: descriptive, no "Step N:" prefixes. Bodies: concise, with acceptance criteria as a checklist where each item states how it is verified.
-- Integration branch is mandatory. Issue PRs target the integration branch, never `main`. The final integration→main merge happens in `/milestone-run` after all issues are closed.
-- Integration branch must live in a dedicated worktree at `.trees/milestone-<number>-<slug>`. The project's main directory must never be checked out to the integration branch — all milestone operations run inside the worktree.

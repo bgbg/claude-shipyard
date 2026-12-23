@@ -1,5 +1,6 @@
 ---
-description: Generate implementation plan from GitHub issue or general task
+description: Write an implementation plan (todo__<n>.md) from a GitHub issue or a task description, without changing code. Use when the user asks to plan an issue or a task.
+argument-hint: '<issue|output-file> [--base <branch>] [--branch <name>] [--no-tree] [--short] [--regenerate]'
 ---
 
 # Plan work on a task
@@ -15,13 +16,13 @@ Before generating, determine branch strategy:
 - If unclear: omit section, add Open Question Q0 asking about it with options and implications
 
 ## Issue Mode (`--from-issue <number|url>` or positional number)
-1. **Fetch in parallel**: issue data (`gh issue view <issue> --json number,title,state,body,comments`) and add "planning" label (non-blocking)
+1. **Fetch** issue data (`gh issue view <issue> --json number,title,state,body,comments`) and add "planning" label (non-blocking)
 2. Verify issue is open. Abort if closed.
 3. **Check for existing plan** (from fetched comments, newest-first). With `--regenerate`, skip this step: ignore plan comments and any existing todo file, and write a new plan in step 4.
    - **Found**: Copy to `todo__<issue-number>.md`, append any comments on open questions. Do not regenerate. Exit.
    - **Not found**: Check for existing `todo__<issue-number>.md`. If exists, ask user whether to regenerate or keep.
 4. Only if no existing plan: analyze issue content and generate plan
-5. **Write** `todo__<issue-number>.md` (absolute path, in the root of the main checkout (the first entry of `git worktree list`), not in the issue's worktree)
+5. **Write** `todo__<issue-number>.md` (absolute path, in the root of the main checkout (the first entry of `git worktree list`), not in the issue's worktree). Make sure `todo__*.md` is listed in `$(git rev-parse --git-common-dir)/info/exclude`
 
 ## General Mode
 1. First argument = output file path

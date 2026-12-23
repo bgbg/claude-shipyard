@@ -1,5 +1,6 @@
 ---
-description: Report development status by correlating git branches and worktrees with todo__<n>.md plan files
+description: Report development status by correlating git branches and worktrees with todo__<n>.md plan files. Use when the user asks what is in progress or what the status of the work is.
+argument-hint: '[<todo-file|branch>] [--quick] [--update-todo]'
 effort: low
 ---
 
@@ -29,7 +30,6 @@ Analyze git branches/worktrees and todo files to report development status.
 
 4. **Analyze each matched pair** (todo file + branch)
    - **If `--quick` is set**: Only check merge status and list the pair, skip detailed analysis below
-   - Analyze multiple pairs in parallel
    - Read todo file plan
    - Review branch commit history (`git log`)
    - Compare branch code, commit history vs todo plan steps

@@ -9,11 +9,16 @@ Create a concise, implementation-ready plan. Do not change any existing code.
 
 ## Branch Strategy Detection
 Before generating, determine branch strategy:
-- Branch name: user-specified `--branch <name>`, or auto-generate as `[fix|develop|feature]/<issue-number>-<kebab-description>` (the same pattern as `/git-work-on-issue`)
-- Worktree: default ON unless `--no-tree` specified
-- Base branch: resolve in priority order: explicit `--base <branch>` argument → repo default branch (typically `main`). Always record the resolved base in the plan.
-- If branch/worktree preference is clear: include "Branch Strategy" section in plan
-- If unclear: omit section, add Open Question Q0 asking about it with options and implications
+- Branch name: `--branch <name>`, or auto-generate as `[fix|develop|feature]/<issue-number>-<kebab-description>` (the same pattern as `/git-work-on-issue`)
+- Worktree: yes, unless `--no-tree`
+- Base branch: `--base <branch>`, else the repo default branch (typically `main`)
+- Include a "Branch Strategy" section with these three values. Only when the branch name cannot be derived (general mode with no issue number and no `--branch`): omit the section and ask it as Open Question Q0.
+
+## Before Writing
+Applies to every mode.
+- **Facts are your job, decisions are the user's.** Read the code, docs and issue thread the task touches. Anything you can look up, look up; never put it under Open Questions or Assumptions.
+- **Gap sweep.** Check what the task description does not mention: failure modes, other callers of the code you change, migrations, docs and tests. Cover what you find in Steps or Open Questions.
+- **Object and commit.** If you think the requested approach is wrong, say so once under Approach: the consequence you expect and what you would do instead. Then plan what was asked.
 
 ## Issue Mode (`--from-issue <number|url>` or positional number)
 1. **Fetch** issue data (`gh issue view <issue> --json number,title,state,body,comments`) and add "planning" label (non-blocking)
@@ -41,8 +46,8 @@ Required sections:
 1. **Title**: one-line goal. Good: "Multi-worker deployment (#311)". Bad: "Implementation Plan: Issue #311"
 2. **Branch Strategy** (if determined; otherwise capture as Q0). Must include three lines: `Branch: <name>`, `Worktree: <yes|no>`, `Base: <branch>`. The `Base:` line is required so `/plan-ok` knows what to fork the worktree from.
 3. **Issue Summary** (issue mode only)
-4. **Assumptions**: key assumptions affecting scope/design
-5. **Open Questions**: Q0 for branch strategy if needed, then Q1, Q2... Each with up to 3 options (A/B/C) with 1-2 sentence implications. "No questions" if none.
+4. **Assumptions**: decisions the task does not settle, which you took yourself, and which would not change the approach or an acceptance criterion if wrong. One that would is an Open Question. Never an unchecked fact.
+5. **Open Questions**: Q0 for branch strategy if needed, then Q1, Q2... Decisions only. Each offers 2–3 options (A/B/C); each option states its pros, its cons and its consequences (what it commits to or rules out later). Mark the recommended one and say why. A requirement you cannot write a falsifiable acceptance criterion for is an Open Question, not a vague criterion. "No questions" if none.
 6. **Approach**: rationale, alternatives briefly noted
 7. **Steps**: numbered, outcome-focused. For complex tasks, break into sub-issues.
 8. **Acceptance Criteria** (required): a checklist where every item is a falsifiable statement that names its verification method — the test to run, the command/`/run` steps to execute, or the manual check. In issue mode, carry these down from the issue's spec/acceptance criteria (set by `/milestone-plan`); if the issue has none, write them and note the gap. These are what `/milestone-run` verifies the PR against before merge — not optional.
@@ -52,11 +57,9 @@ Optional (add only if they reduce ambiguity): Scope/Non-Goals, Requirements/Cons
 ## Arguments (from $ARGUMENTS)
 - `<output-file>`: Output path (general mode)
 - `--from-issue <number|url>` or `<number>`: GitHub issue
-- `--no-tree`: Record `Worktree: no` (default: `Worktree: yes`)
-- `--branch <name>`: Custom branch name
-- `--short`: Short plan for trivial issues (see Short Mode)
+- `--branch <name>`, `--no-tree`, `--base <branch>`: see Branch Strategy Detection
+- `--short`: see Short Mode
 - `--regenerate`: Write a new plan even if a plan comment or `todo__<issue-number>.md` exists, and overwrite the todo file. Callers use it when the existing plan is stale (wrong base, missing acceptance criteria, issue changed).
-- `--base <branch>`: Base branch to fork from. Resolution order: this flag → repo default branch.
 
 ## Style
 - Expert audience, crisp, skimmable. Bullets over paragraphs. Backticks for code.

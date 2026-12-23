@@ -41,9 +41,9 @@ Plans require the most user intervention (open questions, scope clarifications),
 
 6. For each issue **in order**:
    - Run `/git-work-on-issue <issue> --base <base>` — creates the branch, worktree (its default), and the plan via `/make-plan`, then stops. Do not pass it `--auto` or `--skip-plan`; Phase 2 runs `/plan-ok`.
-   - If `/make-plan` raises Open Questions that need answers, resolve them with the user now. Use `/say` to alert the user if they have stepped away.
+   - Open Questions follow the `/plan-ok` rule: a question with a recommended option does not stop the run; `/plan-ok` takes that option in Phase 2. Only a question with several options and none marked recommended needs the user: resolve it now, and use `/say` to alert the user if they have stepped away.
    - Confirm `todo__<issue>.md` exists in the root of the main checkout, its `Base:` line matches the resolved base, and it carries the issue's **Acceptance Criteria** (each with a verification method). If criteria are missing, regenerate the plan (`/make-plan --from-issue <issue> --base <base> --regenerate`) — the spec-conformance gate in Phase 2 needs them.
-7. After all plans are ready, print a one-line summary per issue (branch, worktree path, plan file).
+7. After all plans are ready, print a one-line summary per issue (branch, worktree path, plan file), followed by one line per open question with the recommended option that will be assumed. Print them here because `/plan-ok` may run inside a sub-agent, where its own lines do not reach the user.
 
 ### Phase 1.5: Decide isolation per issue
 Skip under `--shared` (everything inline) or `--isolated` (everything isolated). By default, classify each issue now that its plan exists — the plan is the richest signal.

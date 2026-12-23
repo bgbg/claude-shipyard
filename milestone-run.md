@@ -46,10 +46,11 @@ Execute a GitHub milestone end-to-end: plan, implement, review, merge, close —
    merged: true | false
    acceptance: all-met | unmet:[<criteria that failed the spec-conformance gate>]
    blockers: [<external blockers, if any>]
+   assumed_choices: [<open question → recommended option `/plan-ok` took, if any>]
    decisions_affecting_later_issues: [<short notes later issues need, e.g. "renamed config key X→Y">]
    notes: <one line, optional>
    ```
-   **Progress**: when an issue finishes (or is blocked), print one line: issue number, status, PR URL, and how many issues remain in the wave and in the milestone. Print one line when a wave starts and when it ends.
+   **Progress**: when an issue finishes (or is blocked), print one line: issue number, status, PR URL, and how many issues remain in the wave and in the milestone. Follow it with one line per entry in `assumed_choices`: `/plan-ok` ran inside the sub-agent, so its own lines did not reach the user. Print one line when a wave starts and when it ends.
 
    Track wave status from these summaries: `pending` / `in-progress` / `done` / `blocked` / `failed`. The `decisions_affecting_later_issues` field is how cross-issue context survives without keeping each issue's full transcript. After each issue closes, the orchestrator appends its decisions to `DECISIONS.md` at the root of the integration worktree — an untracked local file (do NOT commit it; it must not merge into `main`), serving as a small persistent knowledge base (the environment layer). Each issue's sub-agent reads `<integration-worktree-path>/DECISIONS.md` at pre-start, so later waves see earlier waves' decisions as a file, not only as passed-in prose.
 

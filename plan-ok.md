@@ -23,7 +23,7 @@ Start implementing the plan, adhering to it and the user's instructions.
 ### 3) Parse and validate
 - **Branch strategy**: Extract from "## Branch Strategy" section. Read `Branch:`, `Worktree:`, and `Base:` lines. If missing and not in Open Questions, abort: "Cannot proceed - plan must specify branch name and worktree preference"
 - **Base branch resolution**: Use the plan's `Base:` line if present. If missing, fall back to the repo default branch. Do not silently default to `main` if the plan was generated with a non-default base.
-- **Open questions**: If "No questions", proceed. If all single-option, proceed automatically. If multi-option unanswered, present to user and wait.
+- **Open questions**: If "No questions", proceed. A question with one option left is answered: proceed. A question with several options left and one marked recommended: take the recommended option and print one line per such question with the choice assumed, then proceed. Several options left and none marked recommended: present to user and wait.
 - **Contradictions**: Answers take precedence over plan text — update plan silently. If answers contradict each other, ask user.
 
 ### 4) Post plan to GitHub

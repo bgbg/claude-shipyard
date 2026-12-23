@@ -14,8 +14,11 @@ The user edited a plan. Make it coherent again and say whether it is ready to im
    - No argument: the `todo__*.md` file modified in the last 24 hours. If there are several, pick from the conversation and confirm the choice with the user.
 
 2) Reconcile
-   - The user's edits take precedence. Where the intent is clear, update the parts that contradict them (Approach, Steps, Acceptance Criteria) without asking.
-   - Every open question with several options needs the user's choice, and that choice must show in the Approach and Steps.
+   - The user's edits take precedence. Where the intent is clear, update the parts that contradict them (Assumptions, Approach, Steps, Acceptance Criteria) without asking.
+   - An open question is answered when the user wrote a choice or deleted options until one remains.
+   - An open question that still has several options: take the one marked recommended and print one line with the choice assumed. If none is marked, ask.
+   - Every choice, written or assumed, must show in the Approach and Steps.
+   - Every acceptance criterion must still be falsifiable and name its verification method after the edits.
    - Where an edit is ambiguous or two edits contradict each other, show the lines and ask. Do not proceed until resolved.
    - Flag only what could cause implementation problems. Keep rewording to what the reconciliation needs.
 

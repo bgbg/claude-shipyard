@@ -9,10 +9,10 @@ Execute multiple GitHub issues end-to-end: for each issue, run the full cycle �
 
 ## Arguments (from $ARGUMENTS)
 - `<issues>`: One or more issue numbers, space- or comma-separated (e.g., `727 782 783` or `727,782,783`). Required.
-- `--auto` (alias `--consider-isolated`): **default**. Decide per issue — after planning — whether to run it in its own isolated sub-agent or inline in the shared orchestrator context (see Phase 1.5).
+- Execution mode: by default, decide per issue — after planning — whether to run it in its own isolated sub-agent or inline in the shared orchestrator context (see Phase 1.5). `--shared` and `--isolated` override.
 - `--shared`: force every issue to run inline in one shared context (no per-issue sub-agents). Good for batches of small, cheap, often-unrelated chores.
 - `--isolated`: force every issue into its own sub-agent so the orchestrator stays lean (the model `/milestone-run` uses).
-- `--parallel`: run isolated issues concurrently (max 3 at a time). Applies only to issues that run isolated — all of them under `--isolated`, the isolated subset under `--auto`; ignored for issues running shared/inline.
+- `--parallel`: run isolated issues concurrently (max 3 at a time). Applies only to issues that run isolated — all of them under `--isolated`, the isolated subset by default; ignored for issues running shared/inline.
 - `--no-reorder`: Keep the user-specified order. Default: allow reordering when dependencies suggest a better order.
 - `--base <branch>`: Base branch for all issues. Default: repo default branch.
 - `--merge`: Also merge PRs whose base is the repo default branch. Default: a PR into the default branch is left open for the user (`/git-pr-merge` from the issue's worktree merges and cleans up); a PR into any other base (e.g. a milestone integration branch) merges automatically.
@@ -40,13 +40,13 @@ Execute multiple GitHub issues end-to-end: for each issue, run the full cycle �
 Plans require the most user intervention (open questions, scope clarifications), so always do this serially first — get all the human-in-the-loop work out of the way before any long-running implementation starts.
 
 6. For each issue **in order**:
-   - Run `/git-work-on-issue <issue> --base <base>` — creates the branch, worktree (its default), and the plan via `/make-plan`, then stops. Do not pass it `--auto` or `--skip-plan` (its `--auto` is unrelated to this command's `--auto`); Phase 2 runs `/plan-ok`.
+   - Run `/git-work-on-issue <issue> --base <base>` — creates the branch, worktree (its default), and the plan via `/make-plan`, then stops. Do not pass it `--auto` or `--skip-plan`; Phase 2 runs `/plan-ok`.
    - If `/make-plan` raises Open Questions that need answers, resolve them with the user now. Use `/say` to alert the user if they have stepped away.
    - Confirm `todo__<issue>.md` exists in the root of the main checkout, its `Base:` line matches the resolved base, and it carries the issue's **Acceptance Criteria** (each with a verification method). If criteria are missing, regenerate the plan (`/make-plan --from-issue <issue> --base <base> --regenerate`) — the spec-conformance gate in Phase 2 needs them.
 7. After all plans are ready, print a one-line summary per issue (branch, worktree path, plan file).
 
 ### Phase 1.5: Decide isolation per issue
-Skip under `--shared` (everything inline) or `--isolated` (everything isolated). Under `--auto` (default), classify each issue now that its plan exists — the plan is the richest signal.
+Skip under `--shared` (everything inline) or `--isolated` (everything isolated). By default, classify each issue now that its plan exists — the plan is the richest signal.
 
 8. For each issue, choose **isolated** (own sub-agent) or **shared** (inline):
    - **isolated** when the plan has many steps, touches many files, has a large blast radius, carries Open Questions, or the issue is labeled `feature`/`enhancement`/`refactor`/`epic`; also lean isolated when the overall batch is large (protect the orchestrator's context).
@@ -80,6 +80,7 @@ Per-issue cycle:
 15. **Merge and cleanup**: only when the base is not the repo default branch, or `--merge` was given; never under `--no-merge`. `/git-pr-merge --no-fix` (the review fixes already happened in step 13). Verify the issue is closed and the worktree is removed. Otherwise leave the PR open with status `open` and keep the worktree — the user merges with `/git-pr-merge`.
 
 ### Phase 3: Human intervention (applies throughout)
+- **Progress**: when an issue finishes (or is blocked), print one line: issue number, status, PR URL, and how many issues remain. During a long inline implementation, add a one-line update when a plan step completes.
 - Whenever the run hits a blocker that needs the user (unanswered plan questions, failing tests after retries, unresolved review feedback, merge conflicts, auth failures), call `/say` with a short message naming the issue and the blocker. Mark the issue and continue with the issues that do not depend on it. Wait for the user only when nothing else can proceed (plan questions in Phase 1 are the usual case).
 - Examples: `/say "Issue 727 needs your input on the plan"`, `/say "Issue 782 has merge conflicts"`.
 

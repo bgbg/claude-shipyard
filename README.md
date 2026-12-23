@@ -31,23 +31,25 @@ These are personal commands that have evolved over months of daily use. They lea
 
 ## Installation
 
-Claude Code scans `~/.claude/commands/` for `.md` files and turns each one into a slash command. The cleanest way to install is to clone the repo somewhere outside `~/.claude/commands` and copy (or symlink) only the command files:
+Claude Code scans `~/.claude/commands/` for `.md` files and turns each one into a slash command. Clone the repo somewhere outside `~/.claude/commands` and symlink the command files, so `git pull` updates them in place:
 
 ```bash
 git clone https://github.com/bgbg/claude-shipyard.git ~/src/claude-shipyard
 
-# Copy all commands (skip README/LICENSE/CONTRIBUTING — those aren't commands)
-cd ~/src/claude-shipyard
-for f in *.md; do
-  case "$f" in README.md|CONTRIBUTING.md) continue;; esac
-  cp "$f" ~/.claude/commands/
+# Link all commands (skip README/CONTRIBUTING — those aren't commands)
+mkdir -p ~/.claude/commands
+for f in ~/src/claude-shipyard/*.md; do
+  case "$(basename "$f")" in README.md|CONTRIBUTING.md) continue;; esac
+  ln -sf "$f" ~/.claude/commands/
 done
 
 # Or pick the ones you want
-cp ~/src/claude-shipyard/git-pre-pr.md ~/.claude/commands/
+ln -sf ~/src/claude-shipyard/git-pre-pr.md ~/.claude/commands/
 ```
 
-> **Heads up:** if you clone the repo directly *into* `~/.claude/commands/`, the harness will pick up `README.md` and `CONTRIBUTING.md` as bogus `/README` and `/CONTRIBUTING` slash commands. Use the copy/symlink approach above instead.
+When a command is removed from the repo, its link dangles: delete it from `~/.claude/commands/`. Copy the files instead of linking if you want to pin a version.
+
+> **Heads up:** if you clone the repo directly *into* `~/.claude/commands/`, the harness will pick up `README.md` and `CONTRIBUTING.md` as bogus `/README` and `/CONTRIBUTING` slash commands.
 
 Restart Claude Code and the commands appear as `/git-pre-pr`, `/issues-run`, etc.
 

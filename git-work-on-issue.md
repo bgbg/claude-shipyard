@@ -79,4 +79,4 @@ Prepare working on a GitHub issue by creating a properly named branch and annota
 ## Heuristics
 - If the issue title starts with a ticket key like `ABC-123:`, strip the prefix and use the remainder for the slug, but keep the numeric GitHub issue id in the branch name.
 - Collapse repeated hyphens and trim hyphens from ends when forming the slug.
-- If the derived branch already exists locally or remotely, append a short timestamp suffix `-yyyymmddHHMM`.
+- If a branch for this issue already exists locally or remotely (`<type>/<issue-number>-*`), the work was started before: reuse that branch and its worktree (create the worktree from the existing branch if it is missing) and say so. Do not create a second branch.

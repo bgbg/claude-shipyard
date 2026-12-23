@@ -36,7 +36,7 @@ Thanks for considering a contribution. These commands exist because they get use
 
 There's no test harness. Manual verification is the bar:
 
-1. Drop the modified file into your `~/.claude/commands/`.
+1. Link or copy the modified file into your `~/.claude/commands/`.
 2. Run the command on a throwaway repo or worktree.
 3. Confirm the happy path and at least one obvious failure mode.
 

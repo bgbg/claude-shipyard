@@ -5,48 +5,24 @@ argument-hint: '[<issue|plan-file>] [--proceed]'
 
 # Plan Updated
 
-Review user's changes to the plan, check for contradictions, validate coherence, confirm readiness.
+The user edited a plan. Make it coherent again and say whether it is ready to implement.
 
 ## Behavior
 
-### 1) Determine plan source
-- `--file <path>`: explicit plan file
-- `--issue <number|url>`: GitHub issue (check for local `todo__<issue-number>.md` first)
-- `<argument>`: smart detection — numeric = issue number, contains "github.com" = issue URL, otherwise = file path
-- No arguments: auto-detect from `todo__*.md` files modified in last 24h
+1) Find the plan
+   - From the argument (see Arguments). For an issue, use the local `todo__<issue-number>.md` if it exists, otherwise the newest plan comment on the issue.
+   - No argument: the `todo__*.md` file modified in the last 24 hours. If there are several, pick from the conversation and confirm the choice with the user.
 
-### 2) Load plan content
-- **File**: Read directly. Extract issue number from `todo__<N>.md` filename.
-- **Issue**: Use local todo file if exists, otherwise fetch from issue comments (newest-first).
-- **No args**: If single recent file found, use it. If multiple, use context to select and verify with user.
+2) Reconcile
+   - The user's edits take precedence. Where the intent is clear, update the parts that contradict them (Approach, Steps, Acceptance Criteria) without asking.
+   - Every open question with several options needs the user's choice, and that choice must show in the Approach and Steps.
+   - Where an edit is ambiguous or two edits contradict each other, show the lines and ask. Do not proceed until resolved.
+   - Flag only what could cause implementation problems. Keep rewording to what the reconciliation needs.
 
-### 3) Analyze for contradictions
-- **User edits always take precedence** — update contradicting AI-generated parts silently when intent is clear.
-- If unresolvable contradictions: show with line references, ask user to clarify. Don't proceed until resolved.
-
-### 4) Validate completeness
-- Verify open questions with multiple options have user's indicated preference
-- Check answers are reflected in Approach and Steps sections
-- Verify steps align with stated approach and dependencies are noted
-
-### 5) Unify language and structure
-Minor edits for readability and formatting consistency.
-
-### 6) Final coherence pass
-Read as a reviewer: Does it make sense? Are steps achievable? Does approach address answered questions? Is scope clear?
-
-### 7) Confirm readiness
-- **Ready**: Summarize key changes (2-3 bullets), confirm no contradictions. With `--proceed`: auto-invoke `/plan-ok`. Without: state "Run `/plan-ok` to begin."
-- **Issues remain**: List by severity (Critical/Major/Minor) with location, description, suggested fix. Never invoke `/plan-ok` if issues remain.
+3) Confirm readiness
+   - **Ready**: summarize the key changes in 2–3 bullets. With `--proceed`, run `/plan-ok`; otherwise state "Run `/plan-ok` to begin."
+   - **Problems remain**: list them by severity (Critical/Major/Minor) with location, description and suggested fix. Do not run `/plan-ok` while any remain, even with `--proceed`.
 
 ## Arguments (from $ARGUMENTS)
-- `--file <path>`: Plan file path
-- `--issue <number|url>`: GitHub issue
-- `--proceed`: Auto-run `/plan-ok` when ready (default: false)
-- `<argument>`: Positional with smart detection (numeric/URL/path)
-
-## Notes
-- Focus on contradictions and coherence, not style perfection
-- Only flag issues that could cause implementation problems
-- If plan is in good shape, confirm quickly
-- No emojis, no time estimates
+- `<argument>`: a number is an issue, a `github.com` URL is an issue, anything else is a plan file path. `--file <path>` and `--issue <number|url>` say it explicitly.
+- `--proceed`: Run `/plan-ok` when the plan is ready (default: off).
